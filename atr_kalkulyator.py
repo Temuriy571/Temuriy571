@@ -5,12 +5,22 @@
 # Javob yozmasdan Enter bosilsa, qavs ichidagi qiymat olinadi.
 
 
-def sorash(savol, standart):
-    """Foydalanuvchidan son so'raydi. Bo'sh qoldirilsa, standart qiymatni qaytaradi."""
-    javob = input(f"{savol} [{standart}]: ").strip()
-    if javob == "":
-        return standart
-    return float(javob.replace(",", ".").replace(" ", ""))
+def sorash(savol, standart, eng_kam=0.0):
+    """Foydalanuvchidan son so'raydi. Bo'sh qoldirilsa, standart qiymatni qaytaradi.
+    Noto'g'ri yozilsa (harf yoki juda kichik son), qaytadan so'raydi."""
+    while True:
+        javob = input(f"{savol} [{standart}]: ").strip()
+        if javob == "":
+            return standart
+        try:
+            son = float(javob.replace(",", ".").replace(" ", ""))
+        except ValueError:
+            print("  Faqat son yozing, masalan: 60")
+            continue
+        if son < eng_kam:
+            print(f"  Son kamida {eng_kam:g} bo'lishi kerak.")
+            continue
+        return son
 
 
 def som(summa):
@@ -23,11 +33,11 @@ print("=== ATR TANNARX KALKULYATORI ===\n")
 # 1. Ma'lumotlarni kiritish
 moy_narxi = sorash("1 litr moy narxi ($)", 60)
 yol_xarajati = sorash("1 litrga yo'l + bojxona xarajati ($)", 10)
-kurs = sorash("Dollar kursi (so'm)", 12800)
-moy_ulushi = sorash("Atrda moy ulushi (%, sof moy bo'lsa 100)", 100)
-flakon_hajmi = sorash("Flakon hajmi (ml)", 10)
+kurs = sorash("Dollar kursi (so'm)", 12800, eng_kam=1)
+moy_ulushi = sorash("Atrda moy ulushi (%, sof moy bo'lsa 100)", 100, eng_kam=1)
+flakon_hajmi = sorash("Flakon hajmi (ml)", 10, eng_kam=1)
 flakon_narxi = sorash("1 ta bo'sh flakon + qopqoq + yorliq (so'm)", 3000)
-dokonga_narx = sorash("Do'konga beriladigan narx (so'm)", 35000)
+dokonga_narx = sorash("Do'konga beriladigan narx (so'm)", 50000)
 
 # 2. Hisob-kitob
 litr_jami_som = (moy_narxi + yol_xarajati) * kurs   # 1 litr moy so'mda, hamma xarajati bilan
@@ -37,7 +47,7 @@ moy_tannarxi = flakondagi_moy_ml * ml_narxi
 tannarx = moy_tannarxi + flakon_narxi               # 1 flakon tannarxi
 
 foyda = dokonga_narx - tannarx
-foyda_foizi = foyda / tannarx * 100
+foyda_foizi = foyda / tannarx * 100 if tannarx else 0
 litrdan_flakon = 1000 / flakondagi_moy_ml           # 1 litr moydan nechta flakon chiqadi
 
 # 3. Natija
