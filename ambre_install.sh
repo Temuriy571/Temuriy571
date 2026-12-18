@@ -91,6 +91,10 @@ RestartSec=5
 [Install]
 WantedBy=multi-user.target
 EOF
+# Har kecha 03:15 da bazaning zaxira nusxasi (backups/ papkasi, oxirgi 30 kun)
+echo "15 3 * * * root cd $DIR && venv/bin/python tools/backup.py >/dev/null 2>&1" > /etc/cron.d/ambre-backup
+chmod 644 /etc/cron.d/ambre-backup
+
 systemctl daemon-reload
 systemctl enable -q ambre-bot
 systemctl restart ambre-bot
